@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset=utf-8><title>Lantern Run</title><style>body{margin:0;background:#07111f;color:#fff;font-family:system-ui;text-align:center}canvas{background:linear-gradient(#0b1d33,#123)}button{padding:10px 18px}</style></head><body>
+<h1>Lantern Run — early build</h1><p>Arrow keys / WASD / tap sides. Collect 12 lanterns before time runs out. Avoid shadows.</p>
+<canvas id=c width=640 height=400></canvas><p id=s></p><button onclick="reset()">Restart</button>
+<script>
+let x,y,score,time,lanterns,shadows,keys={},over;
+function reset(){x=320;y=200;score=0;time=60;over=false;lanterns=Array.from({length:12},()=>({x:30+Math.random()*580,y:30+Math.random()*340}));shadows=Array.from({length:5},()=>({x:Math.random()*640,y:Math.random()*400,vx:1+Math.random()*2,vy:1+Math.random()*2}));}
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=1);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
+c.onclick=e=>{let r=c.getBoundingClientRect();x=e.clientX-r.left;y=e.clientY-r.top};
+let last=performance.now();
+function loop(t){let dt=Math.min(.05,(t-last)/1000);last=t;if(!over){time-=dt;let v=220*dt;if(keys.arrowleft||keys.a)x-=v;if(keys.arrowright||keys.d)x+=v;if(keys.arrowup||keys.w)y-=v;if(keys.arrowdown||keys.s)y+=v;x=Math.max(15,Math.min(625,x));y=Math.max(15,Math.min(385,y));
+lanterns=lanterns.filter(l=>{if(Math.hypot(l.x-x,l.y-y)<24){score++;return false}return true});
+shadows.forEach(sh=>{sh.x+=sh.vx;sh.y+=sh.vy;if(sh.x<0||sh.x>640)sh.vx*=-1;if(sh.y<0||sh.y>400)sh.vy*=-1;if(Math.hypot(sh.x-x,sh.y-y)<22)time-=5,sh.x=Math.random()*640});
+if(score>=12||time<=0)over=true;}
+let g=c.getContext('2d');g.clearRect(0,0,640,400);lanterns.forEach(l=>{g.font='24px serif';g.fillText('🏮',l.x-12,l.y+8)});shadows.forEach(sh=>{g.fillStyle='#000';g.beginPath();g.arc(sh.x,sh.y,16,0,7);g.fill()});g.font='30px serif';g.fillText('🧭',x-15,y+10);
+s.textContent=over?(score>=12?'You lit the path. Score '+score:'Time up. Score '+score+'/12'):`Lanterns ${score}/12 · Time ${Math.max(0,time).toFixed(0)}s`;
+requestAnimationFrame(loop)}reset();requestAnimationFrame(loop);
+</script></body></html>
